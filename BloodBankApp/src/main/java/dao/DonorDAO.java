@@ -1,0 +1,12 @@
+package dao; import java.sql.*; import model.Donor; import util.db;
+public class DonorDAO {
+    private void print(ResultSet rs)throws Exception{System.out.println(rs.getInt("id")+" | "+rs.getString("name")+" | "+rs.getString("email")+" | "+rs.getString("blood_group")+" | Age:"+rs.getInt("age")+" | "+rs.getString("phone")+" | "+rs.getString("donate_date"));}
+    public boolean add(Donor d){try{PreparedStatement ps=db.getConnection().prepareStatement("INSERT INTO donors(name,email,blood_group,age,phone,donate_date)VALUES(?,?,?,?,?,?)");ps.setString(1,d.getName());ps.setString(2,d.getEmail());ps.setString(3,d.getBloodGroup());ps.setInt(4,d.getAge());ps.setString(5,d.getPhone());ps.setString(6,d.getDonateDate());return ps.executeUpdate()>0;}catch(Exception e){return false;}}
+    public void viewAll(){try{ResultSet rs=db.getConnection().prepareStatement("SELECT * FROM donors").executeQuery();boolean f=false;while(rs.next()){f=true;print(rs);}if(!f)System.out.println("No donors.");}catch(Exception e){}}
+    public void searchById(int id){try{PreparedStatement ps=db.getConnection().prepareStatement("SELECT * FROM donors WHERE id=?");ps.setInt(1,id);ResultSet rs=ps.executeQuery();if(rs.next())print(rs);else System.out.println("Not found.");}catch(Exception e){}}
+    public void searchByBloodGroup(String bg){try{PreparedStatement ps=db.getConnection().prepareStatement("SELECT * FROM donors WHERE blood_group=?");ps.setString(1,bg);ResultSet rs=ps.executeQuery();boolean f=false;while(rs.next()){f=true;print(rs);}if(!f)System.out.println("No donors with this blood group.");}catch(Exception e){}}
+    public boolean delete(int id){try{PreparedStatement ps=db.getConnection().prepareStatement("DELETE FROM donors WHERE id=?");ps.setInt(1,id);return ps.executeUpdate()>0;}catch(Exception e){return false;}}
+    public void count(){try{ResultSet rs=db.getConnection().prepareStatement("SELECT COUNT(*) FROM donors").executeQuery();if(rs.next())System.out.println("Total Donors: "+rs.getInt(1));}catch(Exception e){}}
+    public void bloodGroupReport(){try{ResultSet rs=db.getConnection().prepareStatement("SELECT blood_group,COUNT(*) as cnt FROM donors GROUP BY blood_group").executeQuery();System.out.println("Blood Group | Count");while(rs.next())System.out.println(rs.getString("blood_group")+" | "+rs.getInt("cnt"));}catch(Exception e){}}
+    public void sortByAge(){try{ResultSet rs=db.getConnection().prepareStatement("SELECT * FROM donors ORDER BY age ASC").executeQuery();while(rs.next())print(rs);}catch(Exception e){}}
+}
